@@ -46,6 +46,8 @@ foreach ( [
 	'Cleanup/Head',
 	'Cleanup/Robots',
 	'Cleanup/Scripts',
+	'Cleanup/Speculation',
+	'Cleanup/WooCommerce',
 	'Cleanup/Feeds',
 	'Cleanup/Editor',
 	'Cleanup/Revisions',
