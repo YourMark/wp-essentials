@@ -10,9 +10,10 @@ namespace YourMark\Essentials\Hardening;
 /**
  * Adds Site Health tests for what PHP cannot fix by itself.
  *
- * Core's readme.html tells anyone the WordPress version, and a server that runs
- * PHP from the uploads folder turns any upload hole into code execution. Both
- * are the server's or the deploy's to fix; these tests make them visible.
+ * Core's readme.html tells anyone the WordPress version, a server that runs
+ * PHP from the uploads folder turns any upload hole into code execution, and
+ * WP-Cron started by page loads runs late, and rarely behind a page cache.
+ * All are the server's or the deploy's to fix; these tests make them visible.
  */
 final class SiteHealth {
 
@@ -42,7 +43,31 @@ final class SiteHealth {
 			'test'  => [ self::class, 'test_uploads_php' ],
 		];
 
+		$tests['direct']['yourmark_cron'] = [
+			'label' => __( 'Cron run by visitors', 'yourmark-essentials' ),
+			'test'  => [ self::class, 'test_cron' ],
+		];
+
 		return $tests;
+	}
+
+	/**
+	 * Whether visitors' page loads still start WP-Cron.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function test_cron(): array {
+		if ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) {
+			return self::result( 'yourmark_cron', 'good', __( 'Visitors do not start WP-Cron', 'yourmark-essentials' ), '', 'performance' );
+		}
+
+		return self::result(
+			'yourmark_cron',
+			'recommended',
+			__( 'Visitors start WP-Cron', 'yourmark-essentials' ),
+			__( 'Due tasks start from page loads, through an extra request to the site itself: they run late on a quiet site and add load on a busy one, and behind a page cache they rarely start. Set DISABLE_WP_CRON to true and have the server run wp-cron.php every minute, or "wp cron event run --due-now" with WP-CLI.', 'yourmark-essentials' ),
+			'performance'
+		);
 	}
 
 	/**
@@ -108,22 +133,29 @@ final class SiteHealth {
 	}
 
 	/**
-	 * A Site Health result in the Security group.
+	 * A Site Health result.
 	 *
 	 * @param string $test        Test id.
 	 * @param string $status      'good', 'recommended' or 'critical'.
 	 * @param string $label       Result headline.
 	 * @param string $description Why it matters and what to do.
+	 * @param string $group       'security' or 'performance'.
 	 * @return array<string, mixed>
 	 */
-	private static function result( string $test, string $status, string $label, string $description ): array {
+	private static function result( string $test, string $status, string $label, string $description, string $group = 'security' ): array {
 		return [
 			'label'       => $label,
 			'status'      => $status,
-			'badge'       => [
-				'label' => __( 'Security' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- Core's own badge, so it arrives translated.
-				'color' => 'blue',
-			],
+			// Core's own badges, so they arrive translated.
+			'badge'       => $group === 'performance'
+				? [
+					'label' => __( 'Performance' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
+					'color' => 'blue',
+				]
+				: [
+					'label' => __( 'Security' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
+					'color' => 'blue',
+				],
 			'description' => $description ? '<p>' . esc_html( $description ) . '</p>' : '',
 			'actions'     => '',
 			'test'        => $test,
