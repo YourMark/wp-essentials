@@ -9,7 +9,7 @@
 **Cleanup**
 
 - Speculative loading prerenders on a short hover or press instead of prefetching on a press, without WooCommerce's cart, checkout and account pages. `yourmark/cleanup/speculation_rules` changes the mode and eagerness.
-- WooCommerce order attribution off; `yourmark/cleanup/order_attribution` keeps it.
+- WooCommerce order attribution off, including the Origin column and attribution box in the orders admin; `yourmark/cleanup/order_attribution` keeps it.
 
 ## 1.1.0
 

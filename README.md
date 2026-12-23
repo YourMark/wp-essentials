@@ -41,9 +41,11 @@ The REST API stays open apart from the users route.
 - No jQuery Migrate on the front end; jQuery and Gravity Forms' scripts in the
   footer. Logged-in editors keep core's behaviour.
 - Prerendering instead of prefetching the next page, on a short hover or
-  press, through core's speculation rules. WooCommerce's cart, checkout and
-  account pages are left out.
-- No WooCommerce order attribution, its two scripts or its cookies.
+  press, through core's speculation rules (WordPress 6.8). WooCommerce's cart,
+  checkout and account pages are left out.
+- No WooCommerce order attribution: no scripts or cookies on every page, no
+  Origin column or attribution box in the orders admin, and WooCommerce's own
+  setting stays off.
 - robots.txt as one group with Yoast SEO.
 - No remote patterns, Openverse or block directory in the editor.
 - Ten revisions per post when the site set no limit.
@@ -206,14 +208,17 @@ add_filter( 'yourmark/cleanup/scripts_in_footer', '__return_false' );
 // Prerender as soon as a link comes into view on phones, for a site behind a page cache.
 add_filter( 'yourmark/cleanup/speculation_rules', fn (): array => [ 'mode' => 'prerender', 'eagerness' => 'eager' ] );
 
-// Keep core's defaults; return null from core's wp_speculation_rules_configuration to turn it off.
+// Keep core's mode and eagerness; the WooCommerce pages stay excluded. Return null from core's wp_speculation_rules_configuration to turn it off.
 add_filter( 'yourmark/cleanup/speculation_rules', '__return_empty_array' );
 
-// Keep WooCommerce's order attribution.
+// Keep WooCommerce's order attribution, for a shop that uses the Origin column.
 add_filter( 'yourmark/cleanup/order_attribution', '__return_true' );
 ```
 
-A `WP_SPECULATIVE_LOADING_DEFAULT_MODE` or `_EAGERNESS` constant wins. A
+Prerendering runs a page and its scripts for links the visitor may not open:
+more load on a site without a page cache, and analytics that ignore
+prerendering count those views. A valid `WP_SPECULATIVE_LOADING_DEFAULT_MODE`
+or `_EAGERNESS` constant or environment variable (WordPress 7.1) wins. A
 `script-src` set through the CSP filter needs `'inline-speculation-rules'`.
 
 ### Feeds and revisions

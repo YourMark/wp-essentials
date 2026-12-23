@@ -1,6 +1,6 @@
 <?php
 /**
- * WooCommerce front-end extras.
+ * WooCommerce features most sites do not need.
  *
  * @package YourMark\Essentials
  */
@@ -12,7 +12,8 @@ namespace YourMark\Essentials\Cleanup;
  *
  * It loads two scripts on every page and sets sourcebuster cookies to track
  * where a visitor came from, which needs consent first. Analytics answers the
- * same question. Off this way, WooCommerce's own setting shows it as off too.
+ * same question. The whole feature goes: the Origin column and attribution box
+ * in the orders admin too, and WooCommerce's own setting stays off.
  */
 final class WooCommerce {
 

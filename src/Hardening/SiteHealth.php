@@ -146,16 +146,11 @@ final class SiteHealth {
 		return [
 			'label'       => $label,
 			'status'      => $status,
-			// Core's own badges, so they arrive translated.
-			'badge'       => $group === 'performance'
-				? [
-					'label' => __( 'Performance' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
-					'color' => 'blue',
-				]
-				: [
-					'label' => __( 'Security' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
-					'color' => 'blue',
-				],
+			'badge'       => [
+				// Core's own labels, so they arrive translated.
+				'label' => $group === 'performance' ? __( 'Performance' ) : __( 'Security' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
+				'color' => 'blue',
+			],
 			'description' => $description ? '<p>' . esc_html( $description ) . '</p>' : '',
 			'actions'     => '',
 			'test'        => $test,

@@ -14,7 +14,8 @@ namespace YourMark\Essentials\Cleanup;
  * Core prefetches a link once it is pressed. Prerendering on a short hover or
  * press renders the whole page in advance, so it opens close to instantly.
  * Core still decides who gets rules: logged-out visitors on sites with pretty
- * permalinks. A mode or eagerness set through core's constants wins.
+ * permalinks, from WordPress 6.8. A valid mode or eagerness set through core's
+ * constants or environment variables (WordPress 7.1) wins.
  */
 final class Speculation {
 
@@ -84,32 +85,38 @@ final class Speculation {
 			return $paths;
 		}
 
-		$home = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		$home = trailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
 
 		foreach ( [ 'cart', 'checkout', 'myaccount' ] as $page ) {
-			$path = (string) wp_parse_url( wc_get_page_permalink( $page ), PHP_URL_PATH );
+			$path = trailingslashit( (string) wp_parse_url( wc_get_page_permalink( $page ), PHP_URL_PATH ) );
 
-			// Core prefixes the home path itself.
-			if ( $home !== '' && str_starts_with( $path, $home ) ) {
-				$path = '/' . substr( $path, strlen( $home ) );
+			// An unset page falls back to the home URL, which must stay included.
+			if ( $path === $home ) {
+				continue;
 			}
 
-			// A missing page falls back to the home URL, which must stay included.
-			if ( $path !== '/' ) {
-				$paths[] = trailingslashit( $path ) . '*';
-			}
+			// The page with and without a trailing slash, as permalinks differ, and everything below it.
+			array_push( $paths, untrailingslashit( $path ), $path . '*' );
 		}
 
 		return $paths;
 	}
 
 	/**
-	 * Whether core's constant or environment variable sets this part.
+	 * Whether core's constant or environment variable sets this part to a value core accepts.
 	 *
 	 * @param string $name Constant and environment variable name.
 	 * @return bool
 	 */
 	private static function overridden( string $name ): bool {
-		return function_exists( 'wp_get_speculative_loading_override' ) && wp_get_speculative_loading_override( $name ) !== null;
+		if ( ! function_exists( 'wp_get_speculative_loading_override' ) ) {
+			return false;
+		}
+
+		$value = wp_get_speculative_loading_override( $name );
+
+		return str_ends_with( $name, '_MODE' )
+			? \WP_Speculation_Rules::is_valid_mode( $value )
+			: \WP_Speculation_Rules::is_valid_eagerness( $value ) && $value !== 'immediate';
 	}
 }
